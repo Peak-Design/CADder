@@ -1093,6 +1093,7 @@ The check sends no information about you or your files, and runs on a background
 
 | Version | Blender | Changes |
 |---------|---------|---------|
+| 1.2.4   | 5.1     | A projected appearance image is centred on its centre point, as in SolidWorks. A label with an image of your own gets a material named after the image, so a material database no longer puts one label's image on all of them. Works with CADder Bridge 1.2.0 and later 1.2 versions. |
 | 1.2.3   | 5.1     | Blender no longer shows a policy warning for CADder in the Extensions preferences. Tested on Blender 5.3. Works with CADder Bridge 1.2.0 and 1.2.1. |
 | 1.2.2   | 5.1     | UV islands of CAD Surfaces and CAD Surfaces (Smart) stand upright to the world, so a texture with a direction runs the same way on every face. Rotate to Fit lets Pack UVs turn the islands as before. New UV mode: Smart UV Project. Works with CADder Bridge 1.2.0. |
 | 1.2.1   | 5.1     | Split by Material: a part with faces in two or more materials comes in as one object for each material, from a STEP file (import dialog) and from SolidWorks (Mesh Quality panel), and a refresh keeps the objects. An assembly that you moved in Blender stays together through Refresh Model: a new part and a part that moved in SolidWorks go to where the assembly is now, and the rig stays under your empty. Works with CADder Bridge 1.2.0. |

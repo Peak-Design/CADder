@@ -83,6 +83,15 @@ def _material(spec, name_prefix, unit_scale=1.0):
     add-in's JSON, untouched) and SWMESH_appearance_name (the name without
     Blender's .001 suffix), for a material database to key on."""
     base = "%s%s" % (name_prefix, spec.name or "material")
+    # An image of the user's own on SolidWorks' generic "texture"
+    # appearance: every label of an assembly has that one name. A
+    # material database maps by name, so one entry put the material of
+    # one label on all of them (Oscar, 2026-11-28). The image's name makes
+    # each its own. A library texture (galvanized) keeps its name, which a
+    # database maps on purpose.
+    image = _own_image(spec)
+    if image:
+        base = "%s %s" % (base, image)
     parsed = appearance.parse(spec.appearance_json)
     if parsed is None:
         parsed = {"blender": {"roughness": spec.roughness, "metallic": spec.metallic},
@@ -110,6 +119,20 @@ def _material(spec, name_prefix, unit_scale=1.0):
     if spec.appearance_json:
         mat["SWMESH_appearance"] = spec.appearance_json
     return mat
+
+
+def _own_image(spec):
+    """The name of the image on an appearance, when it is an image of the
+    user's own and not a texture of the SolidWorks library. "" otherwise."""
+    path = spec.texture
+    if not path:
+        parsed = appearance.parse(spec.appearance_json) or {}
+        path = parsed.get("texture")
+    if not path:
+        return ""
+    if "\\solidworks\\data\\" in str(path).replace("/", "\\").lower():
+        return ""
+    return os.path.splitext(os.path.basename(str(path).replace("\\", "/")))[0]
 
 
 def _material_identity(spec):

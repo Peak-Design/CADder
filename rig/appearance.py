@@ -254,6 +254,14 @@ def projection(g, mapping, unit_scale, x0, y0):
     u = g.math("DIVIDE", u, width * su, x1, y0 + 100)
     v = g.math("DIVIDE", v, height * sv, x1, y0)
     x1 += _X_STEP
+    if kind == PLANAR:
+        # A projected image is centred on the centre point, as a decal is.
+        # Measured from it, the image started at the centre, so a label the
+        # size of its face showed as four quarters, cut through its middle
+        # (22 labels of a live assembly, 2026-11-28).
+        u = g.math("ADD", u, 0.5, x1, y0 + 100)
+        v = g.math("ADD", v, 0.5, x1, y0)
+        x1 += _X_STEP
     # Automatic: a box. Blender's box reads (x, z) on faces turned along
     # the second axis, and SolidWorks tiles those with the height, not the
     # width (usb_case2 checker at 10 x 5 mm, 2026-09-15).

@@ -13,11 +13,13 @@ session. This one imports every STEP file it can find, one after the other
 in one session, through the import operator with a directory and a file
 list, as the file browser calls it. Each file must finish and give objects.
 
-The files: the STEP files under ci/fixtures and ci/baselines, and the
-corpus of test assemblies of CADder Bridge. That folder is not in the
-repository. Give it in CADDER_STEP_CORPUS, or keep a CADder-SW-Bridge
-checkout next to this one (test-assemblies). Without it, the tracked files
-still run, and the summary says that the corpus was not found.
+The files: the STEP files under ci/fixtures and ci/baselines, and two
+folders of a CADder-SW-Bridge checkout next to this one: test-assemblies
+(the corpus of test assemblies) and test-step (STEP files kept only for
+the import and quality checks). These folders are not in the repository.
+To use other folders, give them in CADDER_STEP_CORPUS, separated by the
+path separator of the system. Without them, the tracked files still run,
+and the summary says that the corpus was not found.
 
 It also checks what the error says when a file cannot be opened. It said
 "STEP file could not be opened. Possibly damaged file." for every failure,
@@ -52,13 +54,15 @@ def check(cond, msg):
         print("   FAIL:", msg)
 
 
-def corpus_folder():
-    folder = os.environ.get("CADDER_STEP_CORPUS", "")
-    if folder:
-        return folder if os.path.isdir(folder) else None
-    sibling = os.path.join(os.path.dirname(_REPO), "CADder-SW-Bridge",
-                           "test-assemblies")
-    return sibling if os.path.isdir(sibling) else None
+def corpus_folders():
+    given = os.environ.get("CADDER_STEP_CORPUS", "")
+    if given:
+        folders = [f for f in given.split(os.pathsep) if f]
+    else:
+        bridge = os.path.join(os.path.dirname(_REPO), "CADder-SW-Bridge")
+        folders = [os.path.join(bridge, "test-assemblies"),
+                   os.path.join(bridge, "test-step")]
+    return [f for f in folders if os.path.isdir(f)]
 
 
 def step_files(folder):
@@ -97,10 +101,12 @@ def clear_scene():
 
 tracked = step_files(os.path.join(_HERE, "fixtures")) + \
     step_files(os.path.join(_HERE, "baselines"))
-corpus = corpus_folder()
-files = tracked + (step_files(corpus) if corpus else [])
+corpus = corpus_folders()
+files = list(tracked)
+for folder in corpus:
+    files += step_files(folder)
 print("step_corpus_smoke: %d tracked file(s), corpus %s" % (
-    len(tracked), "%s (%d file(s))" % (corpus, len(files) - len(tracked))
+    len(tracked), "%s (%d file(s))" % (", ".join(corpus), len(files) - len(tracked))
     if corpus else "not found"))
 
 # 1. Every file imports, one after the other in one session.
@@ -108,8 +114,9 @@ check(len(tracked) >= 3, "the tracked STEP files are there (%d)" % len(tracked))
 done = 0
 for path in files:
     result, new, errors = import_file(path)
-    name = os.path.relpath(path, corpus) if corpus and path.startswith(corpus) \
-        else os.path.relpath(path, _REPO)
+    home = next((f for f in corpus if path.startswith(f)), None)
+    name = os.path.join(os.path.basename(home), os.path.relpath(path, home)) \
+        if home else os.path.relpath(path, _REPO)
     good = result == {"FINISHED"} and new and not errors
     if good:
         done += 1

@@ -134,9 +134,9 @@ You need **Blender 5.1** or later. On Windows you also need the
    [Releases](https://github.com/Peak-Design/CADder/releases/latest).
 2. Drag the `.zip` into Blender, or use **Edit > Preferences > Get
    Extensions > Install from Disk**.
-3. For the SolidWorks link: tick **SolidWorks Bridge** in the CADder
-   preferences, and install [CADder Bridge](https://github.com/Peak-Design/CADder-SW-Bridge)
-   in SolidWorks with its `setup.exe`. The CADder Bridge `.zip` is not a
+3. To link Blender with SolidWorks: open **Edit > Preferences > Add-ons**, select **CADder**, and tick **SolidWorks Bridge** in the CADder
+   preferences. Then download [CADder Bridge](https://github.com/Peak-Design/CADder-SW-Bridge)
+   and run its `setup.exe`to install the add-in insdide SolidWorks. The CADder Bridge `.zip` is not a
    Blender add-on. SolidWorks runs only on Windows, so the macOS and Linux
    versions do not have this option.
 
